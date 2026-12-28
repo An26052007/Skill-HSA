@@ -1,0 +1,61 @@
+% cau_F01.tex — Hình chóp S.ABCD đáy bình hành, thiết diện (ABMN) (luadraw 3.8)
+% Visibility audit (viewdir={316,78}): FRONT=ABS,BCS | BACK=ABCD,CDS,DAS
+% SOLID: AB,BC,SA,SB,SC | DASHED: AD,CD,SD | Section: AB,BM solid; MN,NA dashed
+\begin{luadraw}{name=cau_F01}
+local M = luadraw.pt3d.M
+local g = luadraw.graph3d:new{window={-0.7,4.35,-1.05,4.15}, viewdir={316,78}, size={7.8,6.2}}
+local A = M(0, 0, 0)
+local B = M(3.6, 0, 0)
+local D = M(-1.2, 2.8, 0)
+local C = B + D - A
+local S = M(0.6, 1.0, 3.6)
+local Pm = 0.5*(S + C)
+local Pn = 0.5*(S + D)
+
+-- 1. Tô mặt bán trong suốt (mode=5: không kẻ viền tự động)
+g:Dfacet({{A,B,S},{B,C,S}}, {mode=5, color="magblue", opacity=0.07, twoside=true})
+g:Dfacet({{A,B,Pm,Pn}}, {mode=5, color="coral", opacity=0.20, twoside=true})
+
+-- 2. Cạnh KHUẤT (nét đứt chuẩn SGK 0.65pt): AD, CD, SD
+g:Dpolyline3d({A, D}, false, "dashed,magblue!75,line width=0.65pt")
+g:Dpolyline3d({C, D}, false, "dashed,magblue!75,line width=0.65pt")
+g:Dpolyline3d({S, D}, false, "dashed,magblue!75,line width=0.65pt")
+
+-- 3. Cạnh thiết diện KHUẤT: MN, NA
+g:Dpolyline3d({Pm, Pn}, false, "dashed,coral,line width=0.9pt")
+g:Dpolyline3d({Pn, A}, false, "dashed,coral,line width=0.9pt")
+
+-- 4. Cạnh THẤY (nét liền 0.92pt): AB, BC, SA, SB, SC
+g:Dpolyline3d({S, A}, false, "solid,magblue,line width=0.92pt")
+g:Dpolyline3d({S, B}, false, "solid,magblue,line width=0.92pt")
+g:Dpolyline3d({S, C}, false, "solid,magblue,line width=0.92pt")
+g:Dpolyline3d({A, B}, false, "solid,magblue,line width=0.92pt")
+g:Dpolyline3d({B, C}, false, "solid,magblue,line width=0.92pt")
+
+-- 5. Cạnh thiết diện THẤY: AB, BM
+g:Dpolyline3d({A, B}, false, "solid,coral,line width=1.05pt")
+g:Dpolyline3d({B, Pm}, false, "solid,coral,line width=1.05pt")
+
+-- Đánh dấu trung điểm trên SC và SD
+g:Dmarkseg3d(S, Pm, B - A, 1, 0.14, 0.06, 0, "emteal,line width=0.7pt")
+g:Dmarkseg3d(Pm, C, B - A, 1, 0.14, 0.06, 0, "emteal,line width=0.7pt")
+g:Dmarkseg3d(S, Pn, B - A, 2, 0.14, 0.06, 0, "amber,line width=0.7pt")
+g:Dmarkseg3d(Pn, D, B - A, 2, 0.14, 0.06, 0, "amber,line width=0.7pt")
+
+-- Điểm nút
+g:Ddots3d({S,A,B,C,D}, "color=magblue,fill=magblue,scale=0.8")
+g:Ddots3d({Pm,Pn}, "color=coral,fill=coral,scale=0.85")
+
+-- Nhãn thoáng né cạnh
+local nopt = "fill=white,fill opacity=0.88,text opacity=1,inner sep=1pt,rounded corners=0.8pt"
+g:Dlabel3d(
+  "$S$", S, {pos="N", dist=0.06, node_options=nopt},
+  "$A$", A, {pos="SW", dist=0.06, node_options=nopt},
+  "$B$", B, {pos="SE", dist=0.06, node_options=nopt},
+  "$C$", C, {pos="E", dist=0.06, node_options=nopt},
+  "$D$", D, {pos="NW", dist=0.09, node_options=nopt},
+  "$M$", Pm, {pos="E", dist=0.07, node_options=nopt},
+  "$N$", Pn, {pos="W", dist=0.09, node_options=nopt}
+)
+g:Show()
+\end{luadraw}

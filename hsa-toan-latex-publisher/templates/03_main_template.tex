@@ -1,0 +1,631 @@
+% ==============================================================================
+% 03_main.tex — TỔNG HỢP HSA601 (63 CÂU · 7 CHUYÊN ĐỀ A–G)
+% ==============================================================================
+\documentclass[11pt,a4paper]{article}
+
+\newif\ifloigiai
+\loigiaitrue   % Đổi thành \loigiaifalse để xuất De_Thi_Trang.pdf
+
+% --- 1. Bố cục trang & 4 Luật chống gãy trang xấu ----------------------------
+\usepackage[a4paper, top=21mm, bottom=20mm, left=16mm, right=16mm, headheight=22pt, headsep=8pt, footskip=10mm]{geometry}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+
+% --- 2. Phông chữ tiếng Việt (HarfBuzz fix Lora variable trên TeX Live 2026) -
+\usepackage{fontspec}
+\setmainfont{Inter}[
+  UprightFont = *,
+  BoldFont = * Bold,
+  ItalicFont = * Italic,
+  BoldItalicFont = * Bold Italic
+]
+\setsansfont{Lora}[
+  Renderer = HarfBuzz,
+  Extension = .ttf,
+  Ligatures = TeX,
+  UprightFont = Lora,
+  UprightFeatures = { RawFeature = { axis={wght=400} } },
+  ItalicFont = Lora-Italic,
+  ItalicFeatures = { RawFeature = { axis={wght=400} } },
+  BoldFont = Lora,
+  BoldFeatures = { RawFeature = { axis={wght=700} } },
+  BoldItalicFont = Lora-Italic,
+  BoldItalicFeatures = { RawFeature = { axis={wght=700} } }
+]
+\setmonofont{Noto Sans Mono}[Scale=0.84]
+
+% --- 3. Toán học, Đồ họa 3D (luadraw 3.8) & Giao diện ------------------------
+\usepackage{amsmath, amssymb, mathtools}
+\usepackage{booktabs, colortbl, tabularx, array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{calc, etoolbox}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{calc, shadings, backgrounds, positioning, shapes.geometric, arrows.meta, decorations.pathreplacing, angles, quotes}
+\usepackage{tikz-3dplot}
+\usepackage[3d]{luadraw}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+% --- 4. Bảng màu Mẫu 11 Pro + CASIO fx-580VNX --------------------------------
+\definecolor{magdark}{HTML}{0F172A}
+\definecolor{magblue}{HTML}{1E3A8A}
+\definecolor{magindigo}{HTML}{4338CA}
+\definecolor{coral}{HTML}{F43F5E}
+\definecolor{coralbg}{HTML}{FFF1F2}
+\definecolor{ink}{HTML}{1E293B}
+\definecolor{muted}{HTML}{64748B}
+\definecolor{softbg}{HTML}{F8FAFC}
+\definecolor{emteal}{HTML}{0D9488}
+\definecolor{embg}{HTML}{F0FDFA}
+\definecolor{amber}{HTML}{D97706}
+\definecolor{amberbg}{HTML}{FFFBEB}
+\definecolor{linegray}{HTML}{E2E8F0}
+\definecolor{casioBg}{HTML}{DCE5DC}
+\definecolor{casioInk}{HTML}{1F2421}
+\definecolor{casioBorder}{HTML}{B4C2B4}
+\definecolor{casioKeyBg}{HTML}{F1F5F9}
+\definecolor{casioKeyBorder}{HTML}{94A3B8}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=magblue,
+  urlcolor=magindigo,
+  citecolor=magblue,
+  bookmarksopen=true
+}
+
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.5pt}
+\linespread{1.12}
+\emergencystretch=2.2em
+
+% --- 5. Tiện ích \Needspace, \magfitbox, LastPage ----------------------------
+\makeatletter
+\newcommand{\Needspace}[1]{%
+  \par\setlength{\dimen@}{#1}%
+  \ifdim\pagegoal=\maxdimen\else
+    \ifdim\dimexpr\pagegoal-\pagetotal\relax<\dimen@\newpage\fi
+  \fi
+}
+\let\needspace\Needspace
+
+\newsavebox{\mag@fitbox}
+\newcommand{\magfitbox}[2]{%
+  \sbox{\mag@fitbox}{#2}%
+  \ifdim\wd\mag@fitbox>#1\relax
+    \resizebox{#1}{!}{\usebox{\mag@fitbox}}%
+  \else
+    \usebox{\mag@fitbox}%
+  \fi
+}
+
+\AtEndDocument{%
+  \clearpage\addtocounter{page}{-1}%
+  \immediate\write\@auxout{\string\newlabel{LastPage}{{}{\thepage}{}{}{}}}%
+  \addtocounter{page}{1}%
+}
+
+% --- 6. Metadata động & Header/Footer ----------------------------------------
+\newcommand{\mag@examTag}{KỲ THI ĐÁNH GIÁ NĂNG LỰC \textperiodcentered\ ĐHQGHN (HSA)}
+\newcommand{\mag@docTitle}{Tổng hợp HSA601}
+\newcommand{\mag@issueCourse}{HSA601 \textperiodcentered\ TOÁN ĐGNL}
+\newcommand{\mag@currentChapter}{TỔNG QUAN CHUYÊN ĐỀ}
+\newcommand{\mag@tocSub}{Phân bổ theo 7 chuyên đề A--G (63 câu)}
+\newcommand{\mag@footerTag}{Chuẩn CT GDPT 2018 \;\textperiodcentered\; Tự luận \& CASIO}
+\newcommand{\mag@chipOne}{7 Chuyên đề A--G}
+\newcommand{\mag@chipTwo}{63 Câu chuẩn hóa}
+\newcommand{\mag@chipThree}{Tự luận + CASIO}
+\newcommand{\mag@summaryTitle}{HOÀN THÀNH BỘ ĐỀ TỔNG HỢP HSA601}
+\newcommand{\mag@solGuide}{Mỗi câu gồm \textbf{Cách 1 (Tự luận CT GDPT 2018)}, \textbf{Cách 2 (CASIO fx-580VNX giải thích 4 bước)}, \textbf{19 hình vector} (11 hình 3D rõ nét liền/đứt + sơ đồ cây + đồ thị), \textbf{6 ảnh minh họa thực tế} đặt cạnh đề và \textbf{10 sticker đồng bộ}.}
+
+\newcommand{\mag@kpiOneVal}{63 Câu}
+\newcommand{\mag@kpiOneLbl}{Kèm câu chuẩn hóa A3*, C3*, E4*, F2*}
+\newcommand{\mag@kpiTwoVal}{25 Hình}
+\newcommand{\mag@kpiTwoLbl}{11 hình 3D, 8 đồ thị \& 6 ảnh}
+\newcommand{\mag@kpiThreeVal}{2 Lớp}
+\newcommand{\mag@kpiThreeLbl}{Tự luận + CASIO fx-580VNX}
+
+\newcommand{\magsetexamtag}[1]{\renewcommand{\mag@examTag}{#1}}
+\newcommand{\magsettocsub}[1]{\renewcommand{\mag@tocSub}{#1}}
+\newcommand{\magsetchips}[3]{\renewcommand{\mag@chipOne}{#1}\renewcommand{\mag@chipTwo}{#2}\renewcommand{\mag@chipThree}{#3}}
+\newcommand{\magsetsummarytitle}[1]{\renewcommand{\mag@summaryTitle}{#1}}
+\newcommand{\magsetsolguide}[1]{\renewcommand{\mag@solGuide}{#1}}
+\newcommand{\magsetkpis}[6]{%
+  \renewcommand{\mag@kpiOneVal}{#1}\renewcommand{\mag@kpiOneLbl}{#2}%
+  \renewcommand{\mag@kpiTwoVal}{#3}\renewcommand{\mag@kpiTwoLbl}{#4}%
+  \renewcommand{\mag@kpiThreeVal}{#5}\renewcommand{\mag@kpiThreeLbl}{#6}%
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linegray}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{linegray}\leaders\hrule height \footrulewidth\hfill}}
+\lhead{\footnotesize\bfseries\color{muted}\mag@currentChapter}
+\rhead{\footnotesize\bfseries\color{coral}\mag@issueCourse}
+\lfoot{\footnotesize\color{muted}\mag@docTitle}
+\rfoot{\setlength{\fboxsep}{2.4pt}\colorbox{coralbg}{\footnotesize\bfseries\color{coral}\,TRANG \thepage/\pageref*{LastPage}\,}}
+
+\renewcommand{\l@section}[2]{%
+  \ifnum \c@tocdepth >\z@
+    \addpenalty\@secpenalty\addvspace{4pt \@plus\p@}%
+    \noindent{\normalsize\bfseries\color{magdark}#1}%
+    \nobreak\hspace{4pt}{\color{linegray}\leaders\hbox{$\m@th\mkern 2mu\cdot\mkern 2mu$}\hfill}\nobreak\hspace{4pt}%
+    {\normalsize\bfseries\color{coral}#2}\par
+  \fi
+}
+
+\newcommand{\mag@coverTheme}{hsa}
+\newcommand{\magsetcovertheme}[1]{\renewcommand{\mag@coverTheme}{#1}}
+
+% --- Họa tiết vector bên phải nền xanh Hero (5 chủ đề linh hoạt) ---
+\newcommand{\mag@coverart}{%
+  \ifdefstring{\mag@coverTheme}{geometry3d}{%
+    % Chủ đề: HHKG 3D & Oxyz
+    \begin{scope}[shift={([xshift=-51mm, yshift=-42mm]NE)}, scale=0.84]
+      % Hệ trục Oxyz
+      \draw[white!75, opacity=0.48, ->, >=Stealth, line width=0.65pt] (-0.2,-0.8) -- (-2.8,-2.05) node[below left, font=\tiny\itshape, white, opacity=0.7] {$x$};
+      \draw[white!75, opacity=0.48, ->, >=Stealth, line width=0.65pt] (-0.2,-0.8) -- (2.9,-1.35) node[right, font=\tiny\itshape, white, opacity=0.7] {$y$};
+      \draw[white!75, opacity=0.48, ->, >=Stealth, line width=0.65pt] (-0.2,-0.8) -- (-0.2,2.45) node[above, font=\tiny\itshape, white, opacity=0.7] {$z$};
+      % Hình chóp tứ giác đều + thiết diện
+      \coordinate (S) at (-0.15,2.05); \coordinate (A) at (-1.55,-0.55); \coordinate (B) at (-0.3,-1.3);
+      \coordinate (C) at (1.55,-0.85); \coordinate (D) at (0.35,-0.1); \coordinate (O) at (0,-0.7);
+      \fill[white, opacity=0.07] (S)--(A)--(B)--cycle;
+      \fill[coral, opacity=0.16] (S)--(B)--(C)--cycle;
+      \fill[emteal, opacity=0.18] (A)--(0.55,0.62)--(C)--cycle;
+      \draw[white, opacity=0.38, dashed, line width=0.6pt] (A)--(D)--(C) (S)--(D) (A)--(C) (B)--(D);
+      \draw[coral!80, opacity=0.8, dashed, line width=0.75pt] (S)--(O);
+      \draw[white, opacity=0.9, line width=0.9pt] (S)--(A)--(B)--(C)--cycle (S)--(B);
+      \draw[emteal!80!white, opacity=0.85, line width=0.75pt] (A)--(0.55,0.62)--(C);
+      % Góc vuông 3D hình bình hành tại O
+      \draw[coral!75, opacity=0.85, line width=0.55pt] (0, -0.45) -- (0.2, -0.37) -- (0.2, -0.62);
+      \foreach \p in {S,A,B,C,D} {\fill[white, opacity=0.95] (\p) circle (1.5pt);}
+      \fill[coral] (O) circle (1.8pt);
+      % Mặt cầu + elip xích đạo bên trái
+      \draw[white, opacity=0.55, line width=0.7pt] (-3.1,0.75) circle (1.05);
+      \draw[emteal!70!white, opacity=0.65, line width=0.65pt] (-4.15,0.75) arc (180:360:1.05 and 0.30);
+      \draw[emteal!70!white, opacity=0.42, dashed, line width=0.6pt] (-2.05,0.75) arc (0:180:1.05 and 0.30);
+      \fill[white, opacity=0.9] (-3.1,0.75) circle (1.1pt);
+      % Hình nón tròn xoay bên phải
+      \draw[white, opacity=0.72, line width=0.75pt] (2.85,1.85) -- (1.95,-0.15) (2.85,1.85) -- (3.75,-0.15);
+      \draw[coral!80!white, opacity=0.78, line width=0.7pt] (1.95,-0.15) arc (180:360:0.90 and 0.28);
+      \draw[coral!80!white, opacity=0.45, dashed, line width=0.6pt] (3.75,-0.15) arc (0:180:0.90 and 0.28);
+      \draw[white, opacity=0.5, dashed, line width=0.6pt] (2.85,1.85) -- (2.85,-0.15);
+      \fill[white, opacity=0.9] (2.85,1.85) circle (1.4pt);
+      % Chữ công thức mờ
+      \node[font=\tiny\itshape, white, opacity=0.42] at (-3.1,2.2) {$\vec{n}\cdot\vec{u}=0$};
+      \node[font=\tiny\itshape, coral!40!white, opacity=0.55] at (2.85,-0.95) {$V=\tfrac{1}{3}\pi r^2 h$};
+      \node[font=\tiny\itshape, emteal!40!white, opacity=0.55] at (-1.5,-1.85) {$d(O,(P))$};
+    \end{scope}%
+  }{%
+  \ifdefstring{\mag@coverTheme}{probability}{%
+    % Chủ đề: Xác suất & Thống kê
+    \begin{scope}[shift={([xshift=-51mm, yshift=-42mm]NE)}, scale=0.84]
+      % Sơ đồ cây xác suất phát sáng ở trung tâm-trái
+      \coordinate (R) at (-4.3,0.15);
+      \coordinate (A1) at (-2.7,1.15); \coordinate (A2) at (-2.7,-0.85);
+      \coordinate (B1) at (-1.1,1.65); \coordinate (B2) at (-1.1,0.65);
+      \coordinate (B3) at (-1.1,-0.35); \coordinate (B4) at (-1.1,-1.35);
+      \draw[white, opacity=0.55, line width=0.75pt] (R)--(A1) (R)--(A2);
+      \draw[emteal!75!white, opacity=0.85, line width=0.9pt] (A1)--(B1);
+      \draw[white, opacity=0.42, dashed, line width=0.65pt] (A1)--(B2);
+      \draw[coral!80!white, opacity=0.85, line width=0.9pt] (A2)--(B3);
+      \draw[white, opacity=0.42, dashed, line width=0.65pt] (A2)--(B4);
+      \foreach \p in {R,A1,A2,B2,B4} {\fill[white, opacity=0.88] (\p) circle (2.0pt);}
+      \fill[emteal!80!white] (B1) circle (2.4pt); \fill[emteal, opacity=0.3] (B1) circle (5pt);
+      \fill[coral!85!white] (B3) circle (2.4pt); \fill[coral, opacity=0.3] (B3) circle (5pt);
+      % Biểu đồ Venn bên trên phải
+      \begin{scope}[shift={(0.9,1.25)}]
+        \fill[emteal, opacity=0.22] (-0.42,0) circle (0.72);
+        \fill[coral, opacity=0.22] (0.42,0) circle (0.72);
+        \draw[white, opacity=0.72, line width=0.7pt] (-0.42,0) circle (0.72) (0.42,0) circle (0.72);
+        \node[font=\tiny\itshape, white, opacity=0.78] at (-0.65,0) {$A$};
+        \node[font=\tiny\itshape, white, opacity=0.78] at (0.65,0) {$B$};
+      \end{scope}
+      % Đường cong chuẩn + cột thống kê bên dưới phải
+      \begin{scope}[shift={(1.9,-1.35)}]
+        \draw[white!75, opacity=0.5, ->, >=Stealth, line width=0.6pt] (-1.8,0) -- (2.1,0);
+        \foreach \bx/\bh in {-1.2/0.35,-0.75/0.75,-0.3/1.25,0.15/1.45,0.6/1.05,1.05/0.55,1.5/0.25} {
+          \fill[magindigo!40!cyan, opacity=0.28] (\bx-0.18,0) rectangle (\bx+0.18,\bh);
+          \draw[white, opacity=0.35, line width=0.45pt] (\bx-0.18,0) rectangle (\bx+0.18,\bh);
+        }
+        \draw[coral!85!white, opacity=0.88, line width=1.1pt, smooth, domain=-1.75:1.95, samples=60]
+          plot (\x, {1.58*exp(-0.95*(\x-0.1)*(\x-0.1))});
+      \end{scope}
+      % Khối xúc xắc wireframe góc phải trên
+      \begin{scope}[shift={(3.15,1.25)}, scale=0.65]
+        \draw[white, opacity=0.72, line width=0.7pt] (0,0) rectangle (1.1,1.1);
+        \draw[white, opacity=0.72, line width=0.7pt] (0,1.1)--(0.45,1.55)--(1.55,1.55)--(1.1,1.1) (1.1,0)--(1.55,0.45)--(1.55,1.55);
+        \foreach \px/\py in {0.3/0.3,0.55/0.55,0.8/0.8} {\fill[coral!85!white] (\px,\py) circle (1.8pt);}
+        \foreach \px/\py in {0.55/1.32,1.0/1.32} {\fill[white, opacity=0.85] (\px,\py) circle (1.5pt);}
+      \end{scope}
+      \node[font=\tiny\itshape, white, opacity=0.52] at (-2.7,2.15) {$P(A\mid B)=\tfrac{P(AB)}{P(B)}$};
+      \node[font=\tiny\itshape, emteal!40!white, opacity=0.62] at (-2.8,-1.85) {$\sum p_i = 1$};
+    \end{scope}%
+  }{%
+  \ifdefstring{\mag@coverTheme}{calculus}{%
+    % Chủ đề: Hàm số, Đạo hàm & Tích phân
+    \begin{scope}[shift={([xshift=-51mm, yshift=-42mm]NE)}, scale=0.84]
+      % Hệ trục Oxy chính
+      \draw[white!75, opacity=0.52, ->, >=Stealth, line width=0.65pt] (-3.9,-0.25) -- (3.85,-0.25) node[right, font=\tiny\itshape, white, opacity=0.75] {$x$};
+      \draw[white!75, opacity=0.52, ->, >=Stealth, line width=0.65pt] (-0.3,-1.85) -- (-0.3,2.15) node[above, font=\tiny\itshape, white, opacity=0.75] {$y$};
+      % Miền tô tích phân dưới đường cong
+      \fill[emteal, opacity=0.26] (0.5,-0.25) -- plot[domain=0.5:2.4, samples=40] (\x, {0.22*(\x-1.2)*(\x-1.2)*(\x-1.2)-0.6*(\x-1.2)+0.75}) -- (2.4,-0.25) -- cycle;
+      \foreach \rx in {0.65,0.95,1.25,1.55,1.85,2.15} {
+        \draw[emteal!70!white, opacity=0.45, line width=0.45pt] (\rx,-0.25) -- (\rx,{0.22*(\rx-1.2)*(\rx-1.2)*(\rx-1.2)-0.6*(\rx-1.2)+0.75});
+      }
+      % Đồ thị bậc ba + cực trị + tiếp tuyến
+      \draw[white, opacity=0.92, line width=1.15pt, smooth, domain=-1.3:3.25, samples=80]
+        plot (\x, {0.22*(\x-1.2)*(\x-1.2)*(\x-1.2)-0.6*(\x-1.2)+0.75});
+      % Đường hàm mũ thứ hai
+      \draw[coral!80!white, opacity=0.75, line width=0.9pt, smooth, domain=-3.5:0.45, samples=50]
+        plot (\x, {0.25*exp(1.1*(\x+1.3))-0.25});
+      % Tiếp tuyến nét đứt
+      \draw[amber!85!white, opacity=0.82, dashed, line width=0.75pt] (-0.5,1.75) -- (2.7,-0.15);
+      % Tiệm cận đứng nét đứt
+      \draw[coral!60!white, opacity=0.48, dashed, line width=0.6pt] (-2.35,-1.7) -- (-2.35,2.0);
+      % Điểm cực đại / cực tiểu
+      \fill[coral] (0.24,1.13) circle (2.2pt); \fill[coral, opacity=0.3] (0.24,1.13) circle (4.8pt);
+      \fill[emteal!80!white] (2.16,0.37) circle (2.2pt); \fill[emteal, opacity=0.3] (2.16,0.37) circle (4.8pt);
+      \node[font=\footnotesize\itshape, white, opacity=0.55] at (-2.7,1.45) {$\displaystyle\int_a^b f(x)\,\mathrm{d}x$};
+      \node[font=\tiny\itshape, amber!50!white, opacity=0.7] at (2.8,1.55) {$f'(x_0)=0$};
+      \node[font=\tiny\itshape, emteal!40!white, opacity=0.65] at (1.5,-1.35) {$\lim_{x\to x_0} f(x)$};
+    \end{scope}%
+  }{%
+  \ifdefstring{\mag@coverTheme}{logic}{%
+    % Chủ đề: Toán logic, Ma phương & Dãy số
+    \begin{scope}[shift={([xshift=-51mm, yshift=-42mm]NE)}, scale=0.84]
+      % Ma phương 3x3 phát sáng bên trái
+      \begin{scope}[shift={(-3.55,-0.55)}]
+        \fill[white, opacity=0.08] (0,0) rectangle (2.1,2.1);
+        \fill[coral, opacity=0.30] (0,0) rectangle (0.7,0.7);
+        \fill[emteal, opacity=0.30] (0.7,0.7) rectangle (1.4,1.4);
+        \fill[amber, opacity=0.25] (1.4,1.4) rectangle (2.1,2.1);
+        \draw[white, opacity=0.75, step=0.7, line width=0.65pt] (0,0) grid (2.1,2.1);
+        \node[font=\tiny\bfseries, white, opacity=0.9] at (1.05,1.05) {$13$};
+        \node[font=\tiny\bfseries, white, opacity=0.9] at (0.35,0.35) {$x$};
+        \node[font=\tiny\bfseries, white, opacity=0.8] at (1.05,1.75) {$5$};
+        \node[font=\tiny\bfseries, white, opacity=0.8] at (0.35,1.05) {$9$};
+        \node[font=\tiny\bfseries, white, opacity=0.8] at (1.75,1.05) {$17$};
+      \end{scope}
+      % Mạng đồ thị 6 nút ở giữa
+      \coordinate (N1) at (-0.6,1.3); \coordinate (N2) at (0.85,1.55); \coordinate (N3) at (0.15,0.15);
+      \coordinate (N4) at (-0.85,-1.05); \coordinate (N5) at (1.05,-0.9); \coordinate (N6) at (1.7,0.45);
+      \draw[white, opacity=0.45, line width=0.7pt] (N1)--(N2)--(N6)--(N5)--(N4)--(N1) (N1)--(N3)--(N2) (N3)--(N4) (N3)--(N5) (N3)--(N6);
+      \draw[coral!80!white, opacity=0.85, line width=1.0pt] (N1)--(N3)--(N6);
+      \foreach \p in {N2,N4,N5} {\fill[white, opacity=0.9] (\p) circle (2.2pt);}
+      \foreach \p in {N1,N3,N6} {\fill[coral!85!white] (\p) circle (2.5pt); \fill[coral, opacity=0.3] (\p) circle (5pt);}
+      % Khối lập phương đẳng cự nhỏ bên phải
+      \begin{scope}[shift={(2.75,-0.35)}, scale=0.85]
+        \fill[white, opacity=0.10] (0,0.8)--(0.75,1.25)--(1.5,0.8)--(0.75,0.35)--cycle;
+        \fill[emteal, opacity=0.22] (0,0.8)--(0.75,0.35)--(0.75,-0.5)--(0,-0.05)--cycle;
+        \fill[magindigo!40!cyan, opacity=0.22] (0.75,0.35)--(1.5,0.8)--(1.5,-0.05)--(0.75,-0.5)--cycle;
+        \draw[white, opacity=0.8, line width=0.65pt] (0,0.8)--(0.75,1.25)--(1.5,0.8)--(0.75,0.35)--cycle (0,0.8)--(0,-0.05)--(0.75,-0.5)--(1.5,-0.05)--(1.5,0.8) (0.75,0.35)--(0.75,-0.5);
+      \end{scope}
+      % Cung xoắn ốc Fibonacci mảnh
+      \draw[amber!75!white, opacity=0.55, line width=0.7pt] (2.4,1.1) arc (180:90:0.6) arc (90:0:0.9) arc (0:-90:0.35);
+      \node[font=\tiny\itshape, white, opacity=0.52] at (-2.5,2.05) {$3^k \ge N$};
+      \node[font=\tiny\itshape, emteal!40!white, opacity=0.62] at (0.1,-1.75) {$u_n = u_1+(n-1)d$};
+      \node[font=\tiny\itshape, coral!40!white, opacity=0.6] at (3.2,-1.3) {$\forall,\, \exists$};
+    \end{scope}%
+  }{%
+    % Chủ đề mặc định: hsa (Tổng hợp đa phân môn phong phú)
+    \begin{scope}[shift={([xshift=-51mm, yshift=-42mm]NE)}, scale=0.84]
+      % 1. Tâm điểm: Khối chóp 3D pha lê + hệ trục Oxyz
+      \draw[white!75, opacity=0.45, ->, >=Stealth, line width=0.65pt] (0,-0.65) -- (-2.1,-1.65) node[below left, font=\tiny\itshape, white, opacity=0.7] {$x$};
+      \draw[white!75, opacity=0.45, ->, >=Stealth, line width=0.65pt] (0,-0.65) -- (2.05,-1.06) node[above right, inner sep=1.5pt, font=\tiny\itshape, white, opacity=0.72] {$y$};
+      \draw[white!75, opacity=0.45, ->, >=Stealth, line width=0.65pt] (0,-0.65) -- (0,2.25) node[above, font=\tiny\itshape, white, opacity=0.7] {$z$};
+      \coordinate (T1) at (0.04,1.82); \coordinate (T2) at (-1.35,-0.78);
+      \coordinate (T3) at (0.58,-1.32); \coordinate (T4) at (1.72,-0.02);
+      \coordinate (TH) at (-0.12,-0.72);
+      \fill[white, opacity=0.07] (T1)--(T2)--(T3)--cycle;
+      \fill[coral, opacity=0.16] (T1)--(T3)--(T4)--cycle;
+      \fill[emteal, opacity=0.12] (T2)--(T3)--(T4)--cycle;
+      \draw[white, opacity=0.42, dashed, line width=0.6pt] (T2)--(T4);
+      \draw[coral!85, opacity=0.82, dashed, line width=0.78pt] (T1)--(TH);
+      \draw[white, opacity=0.92, line width=0.92pt] (T1)--(T2)--(T3)--(T4)--cycle (T1)--(T3);
+      \foreach \p in {T1,T2,T3,T4} {\fill[white, opacity=0.95] (\p) circle (1.6pt);}
+      \fill[coral] (TH) circle (2.0pt); \fill[coral, opacity=0.35] (TH) circle (4.4pt);
+
+      % 2. Cụm bên trái: Cây xác suất mini + Đồ thị tích phân
+      \draw[white, opacity=0.52, line width=0.6pt] (-3.75,0.65)--(-2.95,1.2) (-3.75,0.65)--(-2.95,0.1);
+      \draw[emteal!80!white, opacity=0.82, line width=0.72pt] (-2.95,1.2)--(-2.15,1.45);
+      \draw[white, opacity=0.38, dashed, line width=0.55pt] (-2.95,1.2)--(-2.15,0.92);
+      \draw[coral!80!white, opacity=0.82, line width=0.72pt] (-2.95,0.1)--(-2.15,0.35);
+      \draw[white, opacity=0.38, dashed, line width=0.55pt] (-2.95,0.1)--(-2.15,-0.15);
+      \foreach \px/\py in {-3.75/0.65,-2.95/1.2,-2.95/0.1,-2.15/0.92,-2.15/-0.15} {\fill[white, opacity=0.85] (\px,\py) circle (1.4pt);}
+      \fill[emteal!85!white] (-2.15,1.45) circle (1.7pt); \fill[coral!85!white] (-2.15,0.35) circle (1.7pt);
+
+      % 3. Cụm bên phải trên: Biểu đồ Venn & Cung compa
+      \begin{scope}[shift={(3.0,1.05)}]
+        \fill[emteal, opacity=0.22] (-0.34,0) circle (0.56);
+        \fill[coral, opacity=0.22] (0.34,0) circle (0.56);
+        \draw[white, opacity=0.7, line width=0.62pt] (-0.34,0) circle (0.56) (0.34,0) circle (0.56);
+      \end{scope}
+
+      % 4. Cụm bên phải dưới: Cột thống kê + Đường cong phân phối / hàm số
+      \begin{scope}[shift={(3.22,-1.62)}, scale=0.88]
+        \draw[white!70, opacity=0.42, line width=0.5pt] (-0.85,0)--(1.05,0);
+        \foreach \bx/\bh in {-0.55/0.35,-0.25/0.68,0.05/0.92,0.35/0.58,0.65/0.3} {
+          \fill[emteal, opacity=0.28] (\bx-0.1,0) rectangle (\bx+0.1,\bh);
+        }
+        \draw[amber!80!white, opacity=0.8, line width=0.8pt, smooth, domain=-0.8:0.95, samples=35]
+          plot (\x, {0.98*exp(-3.4*\x*\x)});
+      \end{scope}
+
+      % 5. Dải sóng sin & miền tô tích phân mềm phía đáy
+      \fill[emteal, opacity=0.14] (-3.7,-1.95) -- plot[domain=-3.7:-1.6, samples=30] (\x, {0.38*sin(deg(1.6*(\x+3.7)))-1.75}) -- (-1.6,-1.95) -- cycle;
+      \draw[emteal!75!white, opacity=0.62, line width=0.95pt, smooth, domain=-4.1:1.6, samples=60]
+        plot (\x, {0.38*sin(deg(1.6*(\x+3.7)))-1.75});
+
+      % 6. Typography toán học tinh tế
+      \node[font=\footnotesize\itshape, white, opacity=0.45] at (-3.15,2.05) {$\displaystyle\int_a^b f(x)\,\mathrm{d}x$};
+      \node[font=\tiny\itshape, white, opacity=0.45] at (1.5,1.88) {$V=\tfrac{1}{3}S\cdot h$};
+      \node[font=\tiny\itshape, coral!40!white, opacity=0.62] at (3.05,0.12) {$P(A\mid B)$};
+      \node[font=\tiny\itshape, emteal!40!white, opacity=0.62] at (-2.7,-0.72) {$\lim_{n\to\infty}$};
+      \node[font=\tiny\itshape, amber!45!white, opacity=0.58] at (1.3,-1.85) {$C_n^k \cdot \sum$};
+    \end{scope}%
+  }}}}%
+}
+
+\newcommand{\magcover}[6]{%
+  \gdef\mag@docTitle{#3}%
+  \gdef\mag@issueCourse{#2 \textperiodcentered\ #1}%
+  \gdef\mag@currentChapter{#3}%
+  \thispagestyle{empty}%
+  \begin{tikzpicture}[remember picture, overlay]
+    \path (current page.north west) coordinate (NW);
+    \path (current page.north east) coordinate (NE);
+    \path (current page.south west) coordinate (SW);
+    \path (current page.south east) coordinate (SE);
+
+    % Hero thu gọn (~30% trang A4: -94mm trái -> -80mm phải, không tràn nửa trang)
+    \fill[shading=axis, left color=magdark, middle color=magblue!95!magdark, right color=magindigo]
+      (NW) -- (NE) -- ([yshift=-80mm]NE) -- ([yshift=-94mm]NW) -- cycle;
+
+    \begin{scope}
+      \clip (NW) -- (NE) -- ([yshift=-80mm]NE) -- ([yshift=-94mm]NW) -- cycle;
+      \foreach \x in {0,1.1,...,21.6} {\draw[white, opacity=0.045, line width=0.35pt] ([xshift=\x cm]NW) -- ([xshift=\x cm, yshift=-96mm]NW);}
+      \foreach \y in {0,1.1,...,9.6} {\draw[white, opacity=0.045, line width=0.35pt] ([yshift=-\y cm]NW) -- ([yshift=-\y cm]NE);}
+      \fill[magindigo!60!cyan, opacity=0.16] ([xshift=-48mm, yshift=-40mm]NE) circle (46mm);
+      \fill[coral, opacity=0.13] ([xshift=-14mm, yshift=-70mm]NE) circle (28mm);
+      \fill[emteal, opacity=0.12] ([xshift=14mm, yshift=-86mm]NW) circle (32mm);
+      \draw[white, opacity=0.09, line width=0.55pt] ([xshift=-51mm, yshift=-42mm]NE) circle (34mm);
+      \draw[white, opacity=0.06, line width=0.55pt, dashed] ([xshift=-51mm, yshift=-42mm]NE) circle (46mm);
+      \mag@coverart
+    \end{scope}
+
+    % Dải vát chéo kép (Coral + Emteal)
+    \draw[coral, line width=2.3pt] ([yshift=-94mm]NW)--([yshift=-80mm]NE);
+    \draw[emteal!85!white, line width=0.95pt, opacity=0.85] ([yshift=-95.3mm]NW)--([yshift=-81.3mm]NE);
+    \fill[magindigo!10] ([yshift=-96mm]NW) rectangle ([xshift=3.2mm, yshift=0mm]SW);
+
+    % Chân trang bìa
+    \node[anchor=south east, inner sep=0pt] at ([xshift=-16mm, yshift=10mm]SE) {{\footnotesize\color{muted}\mag@footerTag}};
+    \node[anchor=south west, inner sep=0pt] at ([xshift=16mm, yshift=10mm]SW) {{\footnotesize\color{muted}\textbf{Nguồn:} #5}};
+    \draw[linegray, line width=0.6pt] ([xshift=16mm, yshift=16mm]SW)--([xshift=-16mm, yshift=16mm]SE);
+
+    % Thanh badge trên cùng
+    \node[anchor=north west, inner sep=0pt] at ([xshift=16mm, yshift=-11mm]NW) {%
+      \begin{minipage}{\dimexpr\paperwidth-32mm\relax}
+        {\setlength{\fboxsep}{3.2pt}\colorbox{coral}{\footnotesize\bfseries\color{white}\,#1\,}}%
+        \hspace{7pt}{\footnotesize\bfseries\color{white!92}#2}\hfill{\footnotesize\bfseries\color{white!84}#6}%
+      \end{minipage}%
+    };
+
+    % Khối tiêu đề gọn sắc nét bên trái Hero
+    \node[anchor=north west, inner sep=0pt] at ([xshift=16mm, yshift=-23mm]NW) {%
+      \begin{minipage}{99mm}\raggedright
+        {\footnotesize\bfseries\color{coral!85!white}\mag@examTag}\\[4pt]
+        {\sffamily\fontsize{30}{33}\selectfont\bfseries\color{white}#3}\\[5.5pt]
+        {\color{coral}\rule{30mm}{2.2pt}}\\[6pt]
+        {\small\color{white!90}\linespread{1.22}\selectfont #4}\\[8.5pt]
+        {\setlength{\fboxsep}{2.8pt}\colorbox{magindigo!70!magdark}{\footnotesize\bfseries\color{white}\;\mag@chipOne\;}}\hspace{4pt}%
+        {\setlength{\fboxsep}{2.8pt}\colorbox{magindigo!70!magdark}{\footnotesize\bfseries\color{white}\;\mag@chipTwo\;}}\hspace{4pt}%
+        {\setlength{\fboxsep}{2.8pt}\colorbox{emteal!85!black}{\footnotesize\bfseries\color{white}\;\mag@chipThree\;}}%
+      \end{minipage}%
+    };
+  \end{tikzpicture}\par
+
+  % Bắt đầu nội dung trắng ngay dưới dải vát -94mm (-94mm + 21mm top margin => ~76mm)
+  \vspace*{76mm}\noindent
+  \begin{tabularx}{\linewidth}{@{}X@{\hspace{10pt}}X@{\hspace{10pt}}X@{}}
+    \fboxrule=0.6pt\fboxsep=0pt\fcolorbox{linegray}{white}{\begin{minipage}[c][25mm][t]{\dimexpr\hsize-1.2pt\relax}{\color{magindigo}\rule{\linewidth}{2.8pt}}\par\vspace{6pt}\hspace{10pt}\begin{minipage}{\dimexpr\linewidth-20pt\relax}{\footnotesize\bfseries\color{magindigo}QUY MÔ ĐỀ THI}\\[2pt]{\sffamily\fontsize{20}{22}\selectfont\bfseries\color{magdark}\mag@kpiOneVal}\\[2.5pt]{\scriptsize\color{muted}\mag@kpiOneLbl}\end{minipage}\end{minipage}} &
+    \fboxrule=0.6pt\fboxsep=0pt\fcolorbox{linegray}{white}{\begin{minipage}[c][25mm][t]{\dimexpr\hsize-1.2pt\relax}{\color{coral}\rule{\linewidth}{2.8pt}}\par\vspace{6pt}\hspace{10pt}\begin{minipage}{\dimexpr\linewidth-20pt\relax}{\footnotesize\bfseries\color{coral}TRỰC QUAN HÓA}\\[2pt]{\sffamily\fontsize{20}{22}\selectfont\bfseries\color{magdark}\mag@kpiTwoVal}\\[2.5pt]{\scriptsize\color{muted}\mag@kpiTwoLbl}\end{minipage}\end{minipage}} &
+    \fboxrule=0.6pt\fboxsep=0pt\fcolorbox{linegray}{white}{\begin{minipage}[c][25mm][t]{\dimexpr\hsize-1.2pt\relax}{\color{emteal}\rule{\linewidth}{2.8pt}}\par\vspace{6pt}\hspace{10pt}\begin{minipage}{\dimexpr\linewidth-20pt\relax}{\footnotesize\bfseries\color{emteal}PHƯƠNG PHÁP GIẢI}\\[2pt]{\sffamily\fontsize{20}{22}\selectfont\bfseries\color{magdark}\mag@kpiThreeVal}\\[2.5pt]{\scriptsize\color{muted}\mag@kpiThreeLbl}\end{minipage}\end{minipage}}
+  \end{tabularx}\par\vspace{11pt}%
+
+  \noindent\begingroup\fboxrule=0.6pt\fboxsep=0pt\fcolorbox{linegray}{white}{\begin{minipage}{\dimexpr\linewidth-1.2pt\relax}
+    \colorbox{magdark}{\hspace{12pt}\begin{minipage}{\dimexpr\linewidth-24pt\relax}\vspace{5.5pt}{\footnotesize\bfseries\color{coral}MỤC LỤC \& LỘ TRÌNH ÔN TẬP}\hfill{\footnotesize\color{white!80}\mag@tocSub}\vspace{5.5pt}\end{minipage}\hspace{12pt}}\par
+    \vspace{7pt}\noindent\hspace{14pt}\begin{minipage}{\dimexpr\linewidth-28pt\relax}\renewcommand{\numberline}[1]{{\bfseries\color{magindigo}##1}\hspace{6pt}}\@starttoc{toc}\end{minipage}\vspace{8pt}
+  \end{minipage}}\endgroup\par\vspace{11pt}%
+
+  \noindent\begingroup\fboxrule=0.5pt\fboxsep=0pt\fcolorbox{linegray}{softbg}{\begin{minipage}{\dimexpr\linewidth-1.2pt\relax}
+    \vspace{6pt}\hspace{10pt}\begin{minipage}[c]{1.6cm}\centering\includegraphics[height=1.5cm]{../03_hinh_anh_assets/stickers/sticker_cheer.png}\end{minipage}\hspace{10pt}%
+    \begin{minipage}[c]{\dimexpr\linewidth-1.6cm-32pt\relax}
+      \ifloigiai
+        {\footnotesize\bfseries\color{magblue}HƯỚNG DẪN SỬ DỤNG BẢN LỜI GIẢI CHI TIẾT}\par\vspace{2pt}{\small\color{ink}\mag@solGuide}
+      \else
+        {\footnotesize\bfseries\color{magblue}HƯỚNG DẪN LÀM BÀI BẢN ĐỀ THI TRẮNG}\par\vspace{2pt}{\small\color{ink}Bản đề thi trắng sạch đáp án, lời giải và ghi chú mức độ, giữ nguyên hình vẽ gốc để học sinh tự luyện trước khi đối chiếu với \textbf{Bản Lời Giải Chi Tiết}.}
+      \fi
+    \end{minipage}\vspace{6pt}
+  \end{minipage}}\endgroup\par\vspace{10pt}%
+
+  % Dải 4 quy chuẩn biên soạn (cỡ chữ lớn dễ đọc, đủ chiều cao, căn trục giữa thẳng hàng 100%)
+  \noindent\begin{tabularx}{\linewidth}{@{}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{\hspace{7pt}}X@{}}
+    \fboxrule=0.5pt\fboxsep=0pt\fcolorbox{linegray}{white}{\begin{minipage}[c][23mm][t]{\dimexpr\hsize-1pt\relax}{\color{magindigo}\rule{\linewidth}{2.2pt}}\par\vspace{5.5pt}\hspace{7pt}\begin{minipage}[t]{\dimexpr\linewidth-14pt\relax}\raggedright{\footnotesize\bfseries\color{magindigo}CT GDPT 2018}\par\vspace{3pt}{\scriptsize\color{muted}\linespread{1.22}\selectfont Chuẩn kiến thức SGK VN, trình bày rõ từng bước.\par}\end{minipage}\end{minipage}} &
+    \fboxrule=0.5pt\fboxsep=0pt\fcolorbox{linegray}{white}{\begin{minipage}[c][23mm][t]{\dimexpr\hsize-1pt\relax}{\color{emteal}\rule{\linewidth}{2.2pt}}\par\vspace{5.5pt}\hspace{7pt}\begin{minipage}[t]{\dimexpr\linewidth-14pt\relax}\raggedright{\footnotesize\bfseries\color{emteal}3D NÉT LIỀN/ĐỨT}\par\vspace{3pt}{\scriptsize\color{muted}\linespread{1.22}\selectfont Cạnh khuất nét đứt, góc vuông 3D chuẩn xác.\par}\end{minipage}\end{minipage}} &
+    \fboxrule=0.5pt\fboxsep=0pt\fcolorbox{linegray}{white}{\begin{minipage}[c][23mm][t]{\dimexpr\hsize-1pt\relax}{\color{coral}\rule{\linewidth}{2.2pt}}\par\vspace{5.5pt}\hspace{7pt}\begin{minipage}[t]{\dimexpr\linewidth-14pt\relax}\raggedright{\footnotesize\bfseries\color{coral}CASIO 4 BƯỚC}\par\vspace{3pt}{\scriptsize\color{muted}\linespread{1.22}\selectfont Phân tích bản chất, LCD \& bẫy bấm máy.\par}\end{minipage}\end{minipage}} &
+    \fboxrule=0.5pt\fboxsep=0pt\fcolorbox{linegray}{white}{\begin{minipage}[c][23mm][t]{\dimexpr\hsize-1pt\relax}{\color{amber}\rule{\linewidth}{2.2pt}}\par\vspace{5.5pt}\hspace{7pt}\begin{minipage}[t]{\dimexpr\linewidth-14pt\relax}\raggedright{\footnotesize\bfseries\color{amber}MINH HỌA 2 LỚP}\par\vspace{3pt}{\scriptsize\color{muted}\linespread{1.22}\selectfont Hình thực tế cạnh đề \& sơ đồ vector rõ ràng.\par}\end{minipage}\end{minipage}}
+  \end{tabularx}
+  \clearpage
+}
+
+% --- 8. Macro Chương, Câu hỏi, Callout, Sticker & CASIO ----------------------
+\newcommand{\magchapter}[4]{%
+  \Needspace{18\baselineskip}%
+  \gdef\mag@currentChapter{CHUYÊN ĐỀ #1 \textperiodcentered\ #3}%
+  \phantomsection\addcontentsline{toc}{section}{\protect\numberline{Phần #1}#3}%
+  \par\vspace{4pt}\noindent
+  \begin{tikzpicture}
+    \node[inner sep=0pt, anchor=north west] (chapbox) {%
+      \begin{minipage}{\dimexpr\linewidth-0.8pt\relax}
+        \vspace{8pt}\hspace{12pt}%
+        \begin{minipage}{18mm}\centering{\scriptsize\bfseries\color{coral!85}PHẦN}\\[2pt]{\sffamily\fontsize{23}{25}\selectfont\bfseries\color{white}#1}\end{minipage}\hspace{6pt}%
+        {\color{white!25}\vrule width 0.6pt height 22pt depth 6pt}\hspace{10pt}%
+        \begin{minipage}{\dimexpr\linewidth-40mm\relax}{\footnotesize\bfseries\color{coral!85}\MakeUppercase{#2}}\\[1pt]{\sffamily\Large\bfseries\color{white}#3}\\[2pt]{\small\color{white!84}#4}\end{minipage}\vspace{8pt}
+      \end{minipage}%
+    };
+    \begin{scope}[on background layer]
+      \shade[left color=magdark, middle color=magblue, right color=magindigo, rounded corners=4pt] (chapbox.north west) rectangle (chapbox.south east);
+      \fill[coral, rounded corners=1pt] (chapbox.north west) rectangle ([xshift=4pt]chapbox.south west);
+    \end{scope}
+  \end{tikzpicture}\par\vspace{5pt}%
+}
+
+\newsavebox{\mag@baitapbox}
+\newenvironment{baitap}[2][]{%
+  \def\mag@bt@meta{#1}\def\mag@bt@title{#2}%
+  \begin{lrbox}{\mag@baitapbox}\begin{minipage}{\dimexpr\linewidth-20pt\relax}\normalsize\color{ink}\noindent
+    {\setlength{\fboxsep}{2.8pt}\colorbox{magindigo}{\footnotesize\bfseries\color{white}\,ĐỀ BÀI\,}}\hspace{6pt}{\bfseries\color{magdark}\mag@bt@title}%
+    \ifloigiai\ifstrempty{#1}{}{\hfill{\setlength{\fboxsep}{2.8pt}\colorbox{magblue!10}{\footnotesize\bfseries\color{magblue}\,\mag@bt@meta\,}}}\fi
+    \par\vspace{4pt}{\color{linegray}\hrule height 0.5pt}\vspace{5pt}%
+}{%
+  \end{minipage}\end{lrbox}\par\vspace{3pt}\noindent
+  \begingroup\setlength{\fboxsep}{0pt}\sbox0{\colorbox{softbg}{\hspace{8.5pt}\vbox{\hsize=\wd\mag@baitapbox\vspace{5.5pt}\usebox{\mag@baitapbox}\vspace{5.5pt}}\hspace{8pt}}}%
+  {\color{magindigo}\vrule width 3.5pt height \ht0 depth \dp0}\usebox0\endgroup\par\vspace{3.5pt}%
+}
+
+\newtcbox{\ckeyraw}{on line, arc=2pt, colback=casioKeyBg, colframe=casioKeyBorder, boxrule=0.55pt, boxsep=0pt, left=3pt, right=3pt, top=1.4pt, bottom=1.4pt, fontupper=\ttfamily\footnotesize\bfseries\color{magdark}}
+\newcommand{\ckey}[1]{\ckeyraw{#1}\allowbreak}
+
+\newcommand{\casioStatusBar}[2]{%
+  \begingroup\setlength{\fboxsep}{1.2pt}%
+  \colorbox{casioInk}{\makebox[0.95em]{\centering\scriptsize\bfseries\color{casioBg}#1}}%
+  \ifstrempty{#2}{}{\hspace{2.5pt}\colorbox{casioInk}{\makebox[0.95em]{\centering\scriptsize\bfseries\color{casioBg}#2}}}%
+  \hfill{\scriptsize\color{casioInk!70}\ttfamily fx-580VNX}\endgroup
+}
+\newcommand{\casioScreen}[4]{%
+  \begin{tcolorbox}[enhanced, nobeforeafter, equal height group=casiopair, width=\linewidth, colback=casioBg, colframe=casioBorder, boxrule=0.8pt, arc=2.5pt, left=6pt, right=6pt, top=4pt, bottom=5pt]
+    \casioStatusBar{#1}{#2}\ifstrempty{#3}{}{\hspace{4pt}{\scriptsize\bfseries\color{casioInk!80}\ttfamily[#3]}}\par
+    \vspace{2pt}{\color{casioBorder}\hrule height 0.4pt}\vspace{3.5pt}{\small\ttfamily\color{casioInk}#4}
+  \end{tcolorbox}%
+}
+\newcommand{\casioPair}[2]{%
+  \par\vspace{3pt}\noindent\begin{minipage}{\linewidth}\centering
+    \begin{minipage}[c]{0.455\linewidth}#1\end{minipage}\hfill$\Rightarrow$\hfill\begin{minipage}[c]{0.455\linewidth}#2\end{minipage}%
+  \end{minipage}\par\vspace{3pt}%
+}
+\newenvironment{casioTable}{\par\vspace{1pt}\footnotesize\ttfamily\color{casioInk}\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.15}\begin{tabular}{@{}r|r@{}}\textbf{x} & \textbf{f(x)} \\ \hline}{\end{tabular}\par}
+
+\newcommand{\mag@callout}[4]{%
+  \Needspace{4\baselineskip}\par\vspace{3pt}\noindent\begingroup\setlength{\fboxsep}{0pt}%
+  \sbox0{\colorbox{#2}{\hspace{9pt}\begin{minipage}{\dimexpr\linewidth-22pt\relax}\vspace{5.5pt}{\footnotesize\bfseries\color{#1}#3}\hspace{0.7em}{\normalsize\color{magdark}#4}\vspace{5.5pt}\end{minipage}\hspace{9pt}}}%
+  {\color{#1}\vrule width 4pt height \ht0 depth \dp0}\usebox0\endgroup\par\vspace{3pt}%
+}
+\newcommand{\mag@stickerbox}[5]{%
+  \Needspace{6\baselineskip}\par\vspace{3.5pt}\noindent\begingroup\setlength{\fboxsep}{0pt}%
+  \sbox0{\colorbox{#2}{\hspace{8pt}\begin{minipage}{\dimexpr\linewidth-20pt\relax}\vspace{4.5pt}\noindent
+    \begin{minipage}[c]{1.16cm}\centering\includegraphics[height=1.08cm]{#5}\end{minipage}\hspace{7pt}%
+    \begin{minipage}[c]{\dimexpr\linewidth-1.16cm-10pt\relax}{\footnotesize\bfseries\color{#1}#3}\par\vspace{2pt}{\normalsize\color{ink}#4}\end{minipage}\vspace{4.5pt}\end{minipage}\hspace{8pt}}}%
+  {\color{#1}\vrule width 3.8pt height \ht0 depth \dp0}\usebox0\endgroup\par\vspace{3.5pt}%
+}
+
+\newcommand{\pullquote}[1]{\mag@callout{coral}{coralbg}{ĐÁP ÁN CHỐT}{#1}}
+\newcommand{\boxchienthuat}[1]{\mag@stickerbox{emteal}{embg}{CHIẾN THUẬT \& TƯ DUY GIẢI NHANH}{#1}{../03_hinh_anh_assets/stickers/sticker_think.png}}
+\newcommand{\boxbienthe}[1]{\mag@stickerbox{magindigo}{magindigo!6}{BIẾN THỂ \& MỞ RỘNG NÂNG CAO}{#1}{../03_hinh_anh_assets/stickers/sticker_levelup.png}}
+\newcommand{\boxcanhbao}[1]{\mag@stickerbox{amber}{amberbg}{LƯU Ý ĐỀ GỐC \& CẢNH BÁO BẪY}{#1}{../03_hinh_anh_assets/stickers/sticker_alert.png}}
+\newcommand{\boxcasio}[1]{\mag@stickerbox{magblue}{magblue!5}{CÁCH 2 — BẤM MÁY CASIO FX-580VNX}{#1}{../03_hinh_anh_assets/stickers/sticker_casio.png}}
+\newcommand{\boxcongthuc}[1]{\mag@stickerbox{magblue}{magblue!5}{CÔNG THỨC CỐT LÕI \& ĐỊNH LÝ}{#1}{../03_hinh_anh_assets/stickers/sticker_formula.png}}
+\newcommand{\boxgiainhanh}[1]{\mag@stickerbox{coral}{coralbg}{GIẢI NHANH 30 GIÂY — PHẢN XẠ ĐGNL}{#1}{../03_hinh_anh_assets/stickers/sticker_speed.png}}
+\newcommand{\boxhinhhoc}[1]{\mag@stickerbox{emteal}{embg}{MẸO DỰNG HÌNH KHÔNG GIAN \& OXYZ}{#1}{../03_hinh_anh_assets/stickers/sticker_geometry.png}}
+\newcommand{\boxkiemtra}[1]{\mag@stickerbox{emteal}{embg}{KIỂM TRA ĐỐI CHIẾU \& CHỐT ĐÁP ÁN}{#1}{../03_hinh_anh_assets/stickers/sticker_check.png}}
+\newcommand{\boxghinho}[1]{\mag@stickerbox{amber}{amberbg}{GHI NHỚ NHANH (QUICK NOTE)}{#1}{../03_hinh_anh_assets/stickers/sticker_note.png}}
+\newcommand{\sticon}[1]{\raisebox{-0.22\height}{\includegraphics[height=1.35em]{../03_hinh_anh_assets/stickers/sticker_#1.png}}\hspace{2pt}}
+
+\newcommand{\cachmot}{%
+  \Needspace{4.5\baselineskip}\par\vspace{2.5pt}\noindent
+  {\setlength{\fboxsep}{2.5pt}\colorbox{magindigo!12}{\footnotesize\bfseries\color{magindigo}\,CÁCH 1\,}}\hspace{5pt}{\normalsize\bfseries\color{magdark}Lời giải tự luận chuẩn bản chất}\par\nopagebreak[4]\vspace{2pt}\nopagebreak[4]%
+}
+
+\newcommand{\magfigure}[4]{%
+  \Needspace{12\baselineskip}\par\vspace{4.5pt}\noindent\begingroup\fboxrule=0.6pt\fboxsep=0pt
+  \fcolorbox{linegray}{white}{\begin{minipage}{\dimexpr\linewidth-1.2pt\relax}
+    \vspace{4.5pt}\begin{center}#4\end{center}\vspace{2pt}{\color{linegray}\hrule height 0.5pt}%
+    \colorbox{softbg}{\hspace{10pt}\begin{minipage}{\dimexpr\linewidth-20pt\relax}\vspace{4pt}%
+      {\footnotesize\bfseries\color{coral}HÌNH #1}\hspace{4pt}{\footnotesize\color{muted}\textperiodcentered}\hspace{4pt}{\small\bfseries\color{magdark}#2}%
+      \ifstrempty{#3}{}{\\[1.5pt]{\footnotesize\color{muted}#3}}\vspace{4pt}\end{minipage}\hspace{10pt}}%
+  \end{minipage}}\endgroup\par\vspace{4.5pt}%
+}
+
+\newcommand{\magtablewrap}[4]{%
+  \Needspace{10\baselineskip}\par\vspace{5pt}\noindent\begin{minipage}{\linewidth}
+    {\footnotesize\bfseries\color{coral}BẢNG #1}\hspace{4pt}{\footnotesize\color{muted}\textperiodcentered}\hspace{4pt}{\normalsize\bfseries\color{magdark}#2}\par
+    \vspace{2pt}{\color{magindigo}\hrule height 0.8pt}\vspace{5pt}
+    \begin{center}\small\renewcommand{\arraystretch}{1.24}#4\end{center}
+    \ifstrempty{#3}{}{\vspace{2pt}{\footnotesize\color{muted}#3}\par}%
+  \end{minipage}\par\vspace{5pt}%
+}
+
+\newcommand{\mag@mcqpill}[1]{{\setlength{\fboxsep}{2.2pt}\colorbox{magblue!12}{\footnotesize\bfseries\color{magblue}\,#1\,}}\hspace{4pt}}
+\newcommand{\magmcq}[4]{%
+  \par\vspace{4pt}\noindent\begingroup\normalsize\color{ink}\renewcommand{\arraystretch}{1.32}%
+  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}X @{\hspace{12pt}} >{\raggedright\arraybackslash}X @{}}
+    \mag@mcqpill{A}#1 & \mag@mcqpill{B}#2 \\ \mag@mcqpill{C}#3 & \mag@mcqpill{D}#4 \\
+  \end{tabularx}\endgroup\par\vspace{3pt}%
+}
+
+\newcommand{\boxtongket}[1]{%
+  \Needspace{8\baselineskip}\par\vspace{8pt}\noindent\begingroup\setlength{\fboxsep}{0pt}%
+  \sbox0{\colorbox{coralbg}{\hspace{10pt}\begin{minipage}{\dimexpr\linewidth-24pt\relax}\vspace{8pt}\noindent
+    \begin{minipage}[c]{2.0cm}\centering\includegraphics[height=1.9cm]{../03_hinh_anh_assets/stickers/sticker_cheer.png}\end{minipage}\hspace{10pt}%
+    \begin{minipage}[c]{\dimexpr\linewidth-2.0cm-14pt\relax}{\sffamily\normalsize\bfseries\color{magdark}\mag@summaryTitle}\par\vspace{3pt}{\normalsize\color{ink}#1}\end{minipage}\vspace{8pt}\end{minipage}\hspace{10pt}}}%
+  {\color{coral}\vrule width 4pt height \ht0 depth \dp0}\usebox0\endgroup\par\vspace{6pt}%
+}
+\makeatother
+
+\begin{document}
+
+% --- TRANG BÌA ---
+\ifloigiai
+  \magcover
+    {BẢN LỜI GIẢI CHI TIẾT}
+    {HSA601 \textperiodcentered\ TOÁN ĐÁNH GIÁ NĂNG LỰC}
+    {Tổng hợp HSA601}
+    {63 câu phân loại theo 7 chuyên đề A--G (kèm bản chuẩn hóa cho câu thiếu/sai đề A3*, C3*, E4*, F2*). Đầy đủ \textbf{2 lớp}: Tự luận chuẩn CT GDPT 2018 \& CASIO fx-580VNX giải thích 4 bước, 11 hình 3D rõ nét liền/đứt và 6 ảnh minh họa thực tế.}
+    {29Edu, Anh Quang, Ten+, KSCD-LDCK \& cộng đồng}
+    {CT GDPT 2018}
+\else
+  \magsetkpis{63 Câu}{Đề tự luyện không đáp án}{7 Chuyên đề}{Phân loại A--G chuẩn HSA}{Sạch 100\%}{Không lộ đáp án, lời giải, CASIO}
+  \magcover
+    {BẢN ĐỀ THI TRẮNG}
+    {HSA601 \textperiodcentered\ ĐỀ TỰ LUYỆN}
+    {Tổng hợp HSA601}
+    {Bản đề thi trắng sạch đáp án, lời giải và ghi chú mức độ, giữ nguyên hình vẽ gốc và ảnh bối cảnh để học sinh tự bấm giờ luyện tập.}
+    {29Edu, Anh Quang, Ten+, KSCD-LDCK \& cộng đồng}
+    {CT GDPT 2018}
+\fi
+
+% --- NỘI DUNG 7 CHUYÊN ĐỀ A–G ---
+\input{sections/part_A.tex}
+\input{sections/part_B.tex}
+\input{sections/part_C.tex}
+\input{sections/part_D.tex}
+\input{sections/part_E.tex}
+\input{sections/part_F.tex}
+\input{sections/part_G.tex}
+
+% --- BẢNG ĐÁP ÁN NHANH & MA TRẬN (CHỈ HIỆN Ở BẢN LỜI GIẢI) ---
+\ifloigiai
+  \input{sections/bang_dap_an.tex}
+\fi
+
+\end{document}

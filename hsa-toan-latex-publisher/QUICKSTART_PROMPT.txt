@@ -1,0 +1,7 @@
+﻿Dùng skill hsa-toan-latex-publisher (Pha B: B0 -> B7) để giải và xuất bản trọn bộ 2 PDF sạch (De_Thi_Loi_Giai_Chi_Tiet.pdf và De_Thi_Trang.pdf) cho toàn bộ đề thi trong:
+
+- Thư mục đề gốc: <DÁN ĐƯỜNG DẪN VÀO ĐÂY>
+- Tên dự án: <TEN_DU_AN> (vd: HSA602)
+- Chủ đề bìa Hero: <hsa | geometry3d | probability | calculus | logic>
+
+Yêu cầu bắt buộc: chạy đủ cổng CĐ1, kiểm chứng nội bộ bằng Python 3 lớp nhưng trên PDF chỉ hiển thị "2 Lớp: Tự luận + CASIO", không ghi nhãn phiên bản vào PDF/tên file, cỡ chữ 11pt, đặt ảnh thực tế (vd Nano Banana 2) bên phải câu hỏi đúng tỉ lệ (vuông/đứng 33-36% / 4.5-5.0cm, ngang 38-40% / 3.6-4.0cm), chạy audit_3d_visibility.py + kiểm định CĐ3.5 cho MỌI hình 3D/Oxyz, QA thị giác tối đa 3 vòng và chốt bằng Cổng Quyết định 4 nhánh (PUBLISH / FIX-LOOP / NORMALIZE+WARN / STOP-ASK-USER).

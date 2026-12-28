@@ -1,0 +1,73 @@
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  root/.style={draw=magdark, fill=softbg, line width=1.15pt, rounded corners=4pt, minimum width=2.05cm, minimum height=0.85cm, align=center, font=\footnotesize\bfseries, text=magdark},
+  nodeL1/.style={draw=magblue, fill=white, line width=1.05pt, rounded corners=3.5pt, minimum width=2.45cm, minimum height=0.72cm, align=center, font=\footnotesize\bfseries, text=magblue},
+  leafTeal/.style={draw=emteal, fill=embg, line width=1.15pt, rounded corners=3pt, minimum width=2.25cm, minimum height=0.62cm, align=center, font=\footnotesize\bfseries, text=emteal},
+  leafCoral/.style={draw=coral, fill=coralbg, line width=1.15pt, rounded corners=3pt, minimum width=2.25cm, minimum height=0.62cm, align=center, font=\footnotesize\bfseries, text=coral},
+  leafMuted/.style={draw=linegray!90!muted, fill=softbg, line width=0.85pt, rounded corners=3pt, minimum width=2.25cm, minimum height=0.62cm, align=center, font=\footnotesize, text=muted},
+  plabel/.style={font=\scriptsize\bfseries, fill=white, fill opacity=0.94, text opacity=1, inner xsep=2.5pt, inner ysep=1.2pt, rounded corners=1.5pt},
+  jbox/.style={rounded corners=2.5pt, minimum width=3.15cm, minimum height=0.60cm, align=center, font=\footnotesize}
+]
+  % Tiêu đề cột
+  \node[font=\scriptsize\bfseries, text=muted] at (0, 2.85) {GỐC};
+  \node[font=\scriptsize\bfseries, text=muted] at (3.75, 2.85) {LOẠI SINH ĐÔI};
+  \node[font=\scriptsize\bfseries, text=muted] at (7.85, 2.85) {GIỚI TÍNH};
+  \node[font=\scriptsize\bfseries, text=magdark] at (11.55, 2.85) {XÁC SUẤT GIAO};
+
+  % Gốc
+  \node[root] (R) at (0, 0.0) {Cặp\\sinh đôi};
+
+  % Tầng 1
+  \node[nodeL1] (M) at (3.75, 1.35) {Cùng trứng ($M$)};
+  \node[nodeL1] (D) at (3.75, -1.35) {Khác trứng ($D$)};
+
+  % Tầng 2 (lá)
+  \node[leafTeal] (MC) at (7.85, 1.98) {Cùng giới ($C$)};
+  \node[leafMuted] (MK) at (7.85, 0.72) {Khác giới ($\overline{C}$)};
+  \node[leafCoral] (DC) at (7.85, -0.72) {Cùng giới ($C$)};
+  \node[leafMuted] (DK) at (7.85, -1.98) {Khác giới ($\overline{C}$)};
+
+  % Cột xác suất giao thẳng hàng bên phải
+  \node[jbox, fill=embg, draw=emteal, line width=0.95pt, text=emteal] (J1) at (11.55, 1.98)
+    {$0{,}28 \times 1 = \mathbf{0{,}28}$};
+  \node[jbox, fill=softbg, draw=linegray, text=muted] (J2) at (11.55, 0.72)
+    {$0{,}28 \times 0 = 0$};
+  \node[jbox, fill=coralbg, draw=coral, line width=0.95pt, text=coral] (J3) at (11.55, -0.72)
+    {$0{,}72 \times 0{,}5 = \mathbf{0{,}36}$};
+  \node[jbox, fill=softbg, draw=linegray, text=muted] (J4) at (11.55, -1.98)
+    {$0{,}72 \times 0{,}5 = 0{,}36$};
+
+  % Nhánh gốc -> Tầng 1 (tổng 0,28 + 0,72 = 1)
+  \draw[magblue, line width=1.25pt] (R.east) -- (M.west)
+    node[midway, plabel, text=magblue, above=1.5pt] {$0{,}28$};
+  \draw[magblue, line width=1.25pt] (R.east) -- (D.west)
+    node[midway, plabel, text=magblue, below=1.5pt] {$0{,}72$};
+
+  % Nhánh Cùng trứng -> Giới tính (tổng 1 + 0 = 1)
+  \draw[emteal, line width=1.7pt] (M.east) -- (MC.west)
+    node[midway, plabel, text=emteal, above=1pt] {$1$};
+  \draw[muted!65, dashed, line width=0.85pt] (M.east) -- (MK.west)
+    node[midway, plabel, text=muted, below=1pt] {$0$};
+
+  % Nhánh Khác trứng -> Giới tính (tổng 0,5 + 0,5 = 1)
+  \draw[coral, line width=1.7pt] (D.east) -- (DC.west)
+    node[midway, plabel, text=coral, above=1pt] {$0{,}5$};
+  \draw[muted, line width=1.05pt] (D.east) -- (DK.west)
+    node[midway, plabel, text=muted, below=1pt] {$0{,}5$};
+
+  % Nối nét chấm từ lá -> cột giao
+  \draw[dotted, emteal, line width=0.9pt] (MC.east) -- (J1.west);
+  \draw[dotted, muted!70, line width=0.8pt] (MK.east) -- (J2.west);
+  \draw[dotted, coral, line width=0.9pt] (DC.east) -- (J3.west);
+  \draw[dotted, muted, line width=0.8pt] (DK.east) -- (J4.west);
+
+  % Chân trang: kiểm tra tổng = 1 và công thức Bayes (xếp 2 tầng tách biệt)
+  \draw[linegray, line width=0.85pt] (9.97, -2.48) -- (13.13, -2.48);
+  \node[font=\scriptsize\bfseries, text=magdark, anchor=north] at (11.55, -2.56)
+    {Tổng $= 0{,}28 + 0 + 0{,}36 + 0{,}36 = 1$};
+  \node[draw=magindigo!60, fill=softbg, rounded corners=3.5pt, inner xsep=9pt, inner ysep=4.5pt, font=\scriptsize, anchor=north]
+    at (6.05, -3.12) {
+      \textcolor{emteal}{\textbf{Cùng trứng \& cùng giới}} + \textcolor{coral}{\textbf{Khác trứng \& cùng giới}}:\quad
+      $P(C) = 0{,}28 + 0{,}36 = 0{,}64 \;\Rightarrow\; P(M\mid C) = \dfrac{0{,}28}{0{,}64} = \mathbf{\dfrac{7}{16}}$
+    };
+\end{tikzpicture}

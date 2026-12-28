@@ -1,0 +1,59 @@
+% cau_F07.tex — Tứ diện ABCD và tứ diện 4 trọng tâm MNPQ (luadraw 3.8)
+% Visibility audit (viewdir={224,66}): FRONT=ABD,CAD | BACK=ABC,BCD
+% SOLID: AB,AC,AD,BD,CD | DASHED: BC + toàn bộ cạnh MNPQ nằm trong khối ABCD
+\begin{luadraw}{name=cau_F07}
+local M = luadraw.pt3d.M
+local g = luadraw.graph3d:new{window={-2.05,3.7,-0.6,4.8}, viewdir={224,66}, size={7.8,6.2}}
+local A = M(0, 0, 0)
+local B = M(4.4, 0, 0)
+local C = M(1.7, 3.6, 0)
+local D = M(1.9, 1.3, 3.6)
+
+local Pm = (A + B + C)/3
+local Pn = (A + B + D)/3
+local Pp = (A + C + D)/3
+local Pq = (B + C + D)/3
+
+-- 1. Tô mặt trước bán trong suốt (mode=5) + tứ diện trong MNPQ
+g:Dfacet({{A,B,D},{C,A,D}}, {mode=5, color="magblue", opacity=0.04, twoside=true})
+g:Dfacet({{Pm,Pn,Pp},{Pm,Pn,Pq},{Pn,Pp,Pq},{Pp,Pm,Pq}}, {mode=5, color="coral", opacity=0.22, twoside=true})
+
+-- 2. Cạnh KHUẤT (nét đứt 0.65pt): BC
+g:Dpolyline3d({B, C}, false, "dashed,magblue!75,line width=0.65pt")
+
+-- Tứ diện trong MNPQ (nằm hoàn toàn bên trong ABCD -> nét đứt coral rõ nét)
+g:Dpolyline3d({Pm, Pn}, false, "dashed,coral,line width=0.85pt")
+g:Dpolyline3d({Pm, Pp}, false, "dashed,coral,line width=0.85pt")
+g:Dpolyline3d({Pm, Pq}, false, "dashed,coral,line width=0.85pt")
+g:Dpolyline3d({Pn, Pp}, false, "dashed,coral,line width=0.85pt")
+g:Dpolyline3d({Pn, Pq}, false, "dashed,coral,line width=0.85pt")
+g:Dpolyline3d({Pp, Pq}, false, "dashed,coral,line width=0.85pt")
+
+-- Đường phụ trung tuyến DM
+g:Dpolyline3d({D, Pm}, false, "dotted,muted,line width=0.55pt")
+
+-- 3. Cạnh THẤY (nét liền 0.92pt): AB, AC, AD, BD, CD
+g:Dpolyline3d({A, B}, false, "solid,magblue,line width=0.92pt")
+g:Dpolyline3d({A, C}, false, "solid,magblue,line width=0.92pt")
+g:Dpolyline3d({A, D}, false, "solid,magblue,line width=0.92pt")
+g:Dpolyline3d({B, D}, false, "solid,magblue,line width=0.92pt")
+g:Dpolyline3d({C, D}, false, "solid,magblue,line width=0.92pt")
+
+-- Điểm nút
+g:Ddots3d({A,B,C,D}, "color=magblue,fill=magblue,scale=0.75")
+g:Ddots3d({Pm,Pn,Pp,Pq}, "color=coral,fill=coral,scale=0.7")
+
+-- Nhãn
+local nopt = "fill=white,fill opacity=0.90,text opacity=1,inner sep=0.9pt,rounded corners=0.8pt"
+g:Dlabel3d(
+  "$A$", A, {pos="E", dist=0.07, node_options=nopt},
+  "$B$", B, {pos="E", dist=0.07, node_options=nopt},
+  "$C$", C, {pos="SW", dist=0.07, node_options=nopt},
+  "$D$", D, {pos="N", dist=0.07, node_options=nopt},
+  "$M$", Pm, {pos="S", dist=0.11, node_options=nopt},
+  "$N$", Pn, {pos="E", dist=0.12, node_options=nopt},
+  "$P$", Pp, {pos="W", dist=0.12, node_options=nopt},
+  "$Q$", Pq, {pos="N", dist=0.12, node_options=nopt}
+)
+g:Show()
+\end{luadraw}

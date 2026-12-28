@@ -1,0 +1,70 @@
+% cau_C07.tex — Tam diện vuông OABC, trực tâm M(1,2,3) (scale 1/3) (luadraw 3.8)
+% Visibility audit (viewdir={20,66}): FRONT=ABC(+0.72) | BACK=OAB,OBC,OCA
+% SOLID: AB,BC,CA + đường cao trên (ABC) + tia x,y,z ngoài A,B,C | DASHED: OA,OB,OC,OM
+\begin{luadraw}{name=cau_C07}
+local M = luadraw.pt3d.M
+local pt3d = luadraw.pt3d
+local g = luadraw.graph3d:new{window={-3.85,4.65,-2.85,2.75}, viewdir={20,66}, size={9.2,6.0}}
+local s = 1/3
+local O = M(0, 0, 0)
+local A = M(14*s, 0, 0)
+local B = M(0, 7*s, 0)
+local C = M(0, 0, (14/3)*s)
+local Pm = M(1*s, 2*s, 3*s)
+
+-- Chân 3 đường cao của tam giác ABC
+local function foot(P0, Q0, R0)
+  local QR = R0 - Q0
+  local t = pt3d.dot(P0 - Q0, QR) / pt3d.dot(QR, QR)
+  return Q0 + t * QR
+end
+local Ha = foot(A, B, C)
+local Hb = foot(B, C, A)
+local Hc = foot(C, A, B)
+
+-- 1. Mặt trước (ABC) bán trong suốt
+g:Dfacet({{A,B,C}}, {mode=5, color="emteal", opacity=0.13, twoside=true})
+
+-- 2. Đoạn KHUẤT phía sau mặt (ABC): OA, OB, OC, OM -> nét đứt!
+g:Dpolyline3d({O, A}, false, "dashed,magblue!75,line width=0.68pt")
+g:Dpolyline3d({O, B}, false, "dashed,magblue!75,line width=0.68pt")
+g:Dpolyline3d({O, C}, false, "dashed,magblue!75,line width=0.68pt")
+g:Dpolyline3d({O, Pm}, false, "dashed,coral,line width=1.0pt")
+
+-- 3. Tia trục THẤY ngoài A, B, C
+g:Dpolyline3d({A, A + M(0.85,0,0)}, false, "solid,magdark,line width=0.78pt,-stealth")
+g:Dpolyline3d({B, B + M(0,0.85,0)}, false, "solid,magdark,line width=0.78pt,-stealth")
+g:Dpolyline3d({C, C + M(0,0,0.65)}, false, "solid,magdark,line width=0.78pt,-stealth")
+
+-- 4. Cạnh & 3 đường cao nằm trên mặt trước (ABC) -> THẤY (nét liền!)
+g:Dpolyline3d({A, B, C}, true, "solid,emteal,line width=0.95pt")
+g:Dpolyline3d({A, Ha}, false, "solid,magindigo!75,line width=0.6pt")
+g:Dpolyline3d({B, Hb}, false, "solid,magindigo!75,line width=0.6pt")
+g:Dpolyline3d({C, Hc}, false, "solid,magindigo!75,line width=0.6pt")
+
+-- Ký hiệu góc vuông 3D tại O (nét đứt sau ABC), tại M (OM perp ABC), và tại Ha (trên mặt ABC)
+g:Dangle3d(A, O, B, 0.24, "dashed,magblue!75,line width=0.55pt")
+g:Dangle3d(B, O, C, 0.24, "dashed,magblue!75,line width=0.55pt")
+g:Dangle3d(C, O, A, 0.24, "dashed,magblue!75,line width=0.55pt")
+g:Dangle3d(O, Pm, A, 0.22, "solid,coral,line width=0.6pt")
+g:Dangle3d(A, Ha, B, 0.18, "solid,magindigo,line width=0.58pt")
+
+-- Điểm nút
+g:Ddots3d({O, A, B, C}, "color=magblue,fill=magblue,scale=0.8")
+g:Ddots3d({Pm}, "color=coral,fill=coral,scale=0.85")
+g:Ddots3d({Ha, Hb, Hc}, "color=magindigo,fill=magindigo,scale=0.5")
+
+-- Nhãn
+local nopt = "fill=white,fill opacity=0.88,text opacity=1,inner sep=1pt,rounded corners=0.8pt"
+g:Dlabel3d(
+  "$O$", O, {pos="NW", dist=0.07, node_options=nopt},
+  "$A(14;0;0)$", A, {pos="W", dist=0.08, node_options=nopt},
+  "$B(0;7;0)$", B, {pos="NE", dist=0.08, node_options=nopt},
+  "$C\\!\\left(0;0;\\tfrac{14}{3}\\right)$", C, {pos="W", dist=0.08, node_options=nopt},
+  "$M(1;2;3)$", Pm, {pos="NE", dist=0.09, node_options=nopt},
+  "$x$", A + M(0.85,0,0), {pos="SW", dist=0.05, node_options=nopt},
+  "$y$", B + M(0,0.85,0), {pos="E", dist=0.05, node_options=nopt},
+  "$z$", C + M(0,0,0.65), {pos="N", dist=0.05, node_options=nopt}
+)
+g:Show()
+\end{luadraw}

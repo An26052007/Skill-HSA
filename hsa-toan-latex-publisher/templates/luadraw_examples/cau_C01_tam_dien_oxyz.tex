@@ -1,0 +1,77 @@
+% cau_C01.tex — Tam diện không vuông Oxyz, OK vuông góc (ABC) (luadraw 3.8)
+% Visibility audit (viewdir={34,56}): FRONT=ABC(+0.96) | BACK=OAB,OBC,OCA
+% SOLID: AB,BC,CA + tia x,y,z ngoài A,B,C | DASHED: OA,OB,OC,OK
+\begin{luadraw}{name=cau_C01}
+local M = luadraw.pt3d.M
+local pt3d = luadraw.pt3d
+local g = luadraw.graph3d:new{window={-4.6,3.8,-3.8,6.7}, viewdir={34,56}, size={8.4,6.8}}
+local s = 0.45
+local sq2 = math.sqrt(2)
+local e1 = M(1, 0, 0)
+local e2 = M(0.5, sq2/2, 0.5)
+local e3 = M(0, 0, 1)
+local O = M(0, 0, 0)
+local Kraw = 6*e1 + 3*e2 + 5*e3
+local oa = 103 / 7.5
+local ob = 103 / 8.5
+local oc = 103 / 6.5
+local A = (s * oa) * e1
+local B = (s * ob) * e2
+local C = (s * oc) * e3
+local K = s * Kraw
+
+-- Tia Ox, Oy, Oz vượt qua A, B, C
+local Xend = A + 0.95 * e1
+local Yend = B + 1.35 * e2
+local Zend = C + 0.95 * e3
+
+-- 1. Mặt trước (ABC) bán trong suốt emteal (không che nét đứt bên dưới)
+g:Dfacet({{A,B,C}}, {mode=5, color="emteal", opacity=0.14, twoside=true})
+
+-- 2. Đoạn KHUẤT phía sau mặt phẳng (ABC): OA, OB, OC, OK -> nét đứt!
+g:Dpolyline3d({O, A}, false, "dashed,magblue!75,line width=0.68pt")
+g:Dpolyline3d({O, B}, false, "dashed,magblue!75,line width=0.68pt")
+g:Dpolyline3d({O, C}, false, "dashed,magblue!75,line width=0.68pt")
+g:Dpolyline3d({O, K}, false, "dashed,coral,line width=1.0pt")
+g:Dpolyline3d({A, K}, false, "dotted,muted,line width=0.55pt")
+g:Dpolyline3d({B, K}, false, "dotted,muted,line width=0.55pt")
+
+-- 3. Tia trục THẤY phía ngoài (ABC)
+g:Dpolyline3d({A, Xend}, false, "solid,magdark,line width=0.8pt,-stealth")
+g:Dpolyline3d({B, Yend}, false, "solid,magdark,line width=0.8pt,-stealth")
+g:Dpolyline3d({C, Zend}, false, "solid,magdark,line width=0.8pt,-stealth")
+
+-- 4. Cạnh mặt trước (ABC) THẤY (nét liền 0.95pt)
+g:Dpolyline3d({A, B, C}, true, "solid,emteal,line width=0.95pt")
+
+-- Ký hiệu góc vuông 3D tại K (OK perp KA, KB) & góc vuông xOz tại O (nét đứt do sau ABC)
+g:Dangle3d(O, K, A, 0.34, "solid,coral,line width=0.65pt")
+g:Dangle3d(O, K, B, 0.34, "solid,coral,line width=0.65pt")
+g:Dangle3d(A, O, C, 0.36, "dashed,magindigo!80,line width=0.6pt")
+
+-- Cung góc 60 deg cho xOy và yOz (nằm phía sau ABC -> nét đứt amber)
+g:Darc3d(A, O, B, 0.95, 1, "dashed,amber,line width=0.7pt")
+g:Darc3d(B, O, C, 1.20, 1, "dashed,amber,line width=0.7pt")
+
+-- Điểm nút
+g:Ddots3d({O, A, B, C}, "color=magblue,fill=magblue,scale=0.8")
+g:Ddots3d({K}, "color=coral,fill=coral,scale=0.85")
+
+-- Nhãn thoáng
+local nopt = "fill=white,fill opacity=0.88,text opacity=1,inner sep=1pt,rounded corners=0.8pt"
+local ang1 = pt3d.normalize(e1 + e2)
+local ang2 = pt3d.normalize(e2 + e3)
+g:Dlabel3d(
+  "$O$", O, {pos="SW", dist=0.09, node_options=nopt},
+  "$A$", A, {pos="NW", dist=0.06, node_options=nopt},
+  "$B$", B, {pos="N", dist=0.07, node_options=nopt},
+  "$C$", C, {pos="W", dist=0.06, node_options=nopt},
+  "$K$", K, {pos="NW", dist=0.07, node_options=nopt},
+  "$x$", Xend, {pos="SW", dist=0.05, node_options=nopt},
+  "$y$", Yend, {pos="E", dist=0.05, node_options=nopt},
+  "$z$", Zend, {pos="N", dist=0.05, node_options=nopt},
+  "{\\scriptsize $60^\\circ$}", 1.85*ang1, {pos="S", dist=0.05, node_options=nopt},
+  "{\\scriptsize $60^\\circ$}", 1.78*ang2, {pos="E", dist=0.05, node_options=nopt}
+)
+g:Show()
+\end{luadraw}

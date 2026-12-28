@@ -1,0 +1,54 @@
+% cau_F03.tex — Hình hộp ABCD.A'B'C'D', mặt phẳng cắt (AB'D') (luadraw 3.8)
+% Visibility audit (viewdir={352,74}): FRONT=A'B'C'D',ABB'A',BCC'B' | BACK=ABCD,CDD'C',DAA'D'
+% SOLID: AA',AB,A'B',A'D',BB',BC,B'C',CC',C'D' | DASHED: AD,CD,DD',AD'
+\begin{luadraw}{name=cau_F03}
+local M = luadraw.pt3d.M
+local g = luadraw.graph3d:new{window={-0.65,4.15,-1.7,3.45}, viewdir={352,74}, size={7.8,6.2}}
+local A = M(0, 0, 0)
+local B = M(3.6, 0, 0)
+local D = M(0.9, 2.4, 0)
+local C = B + D - A
+local h = M(0.55, 0.35, 3.0)
+local A1, B1, C1, D1 = A+h, B+h, C+h, D+h
+
+-- 1. Tô mặt trước bán trong suốt (mode=5)
+g:Dfacet({{A1,B1,C1,D1},{A,B,B1,A1},{B,C,C1,B1}}, {mode=5, color="magblue", opacity=0.06, twoside=true})
+g:Dfacet({{A,B1,D1}}, {mode=5, color="coral", opacity=0.20, twoside=true})
+
+-- 2. Cạnh KHUẤT (nét đứt 0.65pt): AD, CD, DD'
+g:Dpolyline3d({A, D}, false, "dashed,magblue!75,line width=0.65pt")
+g:Dpolyline3d({C, D}, false, "dashed,magblue!75,line width=0.65pt")
+g:Dpolyline3d({D, D1}, false, "dashed,magblue!75,line width=0.65pt")
+
+-- Cạnh mặt cắt (AB'D') KHUẤT (nằm trên mặt sau DAA'D'): AD'
+g:Dpolyline3d({A, D1}, false, "dashed,coral,line width=0.95pt")
+
+-- 3. Cạnh THẤY (nét liền 0.92pt)
+g:Dpolyline3d({A, B, C}, false, "solid,magblue,line width=0.92pt")
+g:Dpolyline3d({A1, B1, C1, D1}, true, "solid,magblue,line width=0.92pt")
+g:Dpolyline3d({A, A1}, false, "solid,magblue,line width=0.92pt")
+g:Dpolyline3d({B, B1}, false, "solid,magblue,line width=0.92pt")
+g:Dpolyline3d({C, C1}, false, "solid,magblue,line width=0.92pt")
+
+-- Cạnh mặt cắt (AB'D') THẤY: AB', B'D'
+g:Dpolyline3d({A, B1}, false, "solid,coral,line width=1.05pt")
+g:Dpolyline3d({B1, D1}, false, "solid,coral,line width=1.05pt")
+
+-- Điểm nút
+g:Ddots3d({B,C,D,A1,C1}, "color=magblue,fill=magblue,scale=0.75")
+g:Ddots3d({A,B1,D1}, "color=coral,fill=coral,scale=0.85")
+
+-- Nhãn
+local nopt = "fill=white,fill opacity=0.88,text opacity=1,inner sep=1pt,rounded corners=0.8pt"
+g:Dlabel3d(
+  "$A$", A, {pos="SW", dist=0.06, node_options=nopt},
+  "$B$", B, {pos="SE", dist=0.06, node_options=nopt},
+  "$C$", C, {pos="E", dist=0.06, node_options=nopt},
+  "$D$", D, {pos="NW", dist=0.08, node_options=nopt},
+  "$A'$", A1, {pos="NW", dist=0.06, node_options=nopt},
+  "$B'$", B1, {pos="NE", dist=0.09, node_options=nopt},
+  "$C'$", C1, {pos="NE", dist=0.06, node_options=nopt},
+  "$D'$", D1, {pos="N", dist=0.06, node_options=nopt}
+)
+g:Show()
+\end{luadraw}

@@ -1,0 +1,55 @@
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  >=Stealth,
+  comp/.style={
+    draw=magblue, fill=white, line width=1.25pt,
+    rounded corners=3pt, minimum width=1.55cm, minimum height=0.88cm,
+    align=center, font=\small\bfseries, text=magdark
+  },
+  compalt/.style={
+    draw=emteal, fill=embg, line width=1.25pt,
+    rounded corners=3pt, minimum width=1.55cm, minimum height=0.88cm,
+    align=center, font=\small\bfseries, text=magdark
+  },
+  wire/.style={line width=1.35pt, color=magdark},
+  term/.style={circle, draw=magdark, fill=white, line width=1.25pt, inner sep=2.6pt},
+  junc/.style={circle, fill=magdark, inner sep=2pt}
+]
+  % Hộp nét đứt bao quanh nhánh trên (A nối tiếp B)
+  \draw[dashed, magindigo!75, fill=softbg, line width=0.85pt, rounded corners=6pt]
+    (2.35, 0.38) rectangle (7.45, 2.02);
+  \node[font=\scriptsize\bfseries, text=magindigo, fill=white, inner xsep=4pt, inner ysep=1pt, anchor=south]
+    at (4.9, 1.98) {Nhánh trên: $A$ nối tiếp $B$};
+
+  % Các đầu vào/ra & nút rẽ nhánh
+  \node[term] (in) at (0, 0) {};
+  \node[junc] (jL) at (1.55, 0) {};
+  \node[junc] (jR) at (8.25, 0) {};
+  \node[term] (out) at (9.8, 0) {};
+
+  \node[font=\footnotesize\bfseries, text=magblue, above=5pt] at (in) {Đầu vào};
+  \node[font=\footnotesize\bfseries, text=magblue, above=5pt] at (out) {Đầu ra};
+
+  % Linh kiện nhánh trên: A (0,9) và B (0,95)
+  \node[comp] (A) at (3.65, 1.12) {$A$\\[-1pt]{\scriptsize\color{magblue}$P(A) = 0{,}9$}};
+  \node[comp] (B) at (6.15, 1.12) {$B$\\[-1pt]{\scriptsize\color{magblue}$P(B) = 0{,}95$}};
+
+  % Linh kiện nhánh dưới: C (0,9)
+  \node[compalt] (C) at (4.9, -1.12) {$C$\\[-1pt]{\scriptsize\color{emteal}$P(C) = 0{,}9$}};
+  \node[font=\scriptsize\bfseries, text=emteal, below=4pt] at (C.south) {Nhánh dưới (song song cụm $A$–$B$)};
+
+  % Dây nối mạch
+  \draw[wire, ->] (-0.35, 0) -- (in);
+  \draw[wire] (in) -- (jL);
+  \draw[wire] (jL) |- (A.west);
+  \draw[wire] (A.east) -- (B.west);
+  \draw[wire] (B.east) -| (jR);
+  \draw[wire] (jL) |- (C.west);
+  \draw[wire] (C.east) -| (jR);
+  \draw[wire, ->] (jR) -- (out);
+  \draw[wire] (out) -- (10.15, 0);
+
+  % Nhãn nút rẽ nhánh / hội tụ (đặt lệch khỏi dây đứng)
+  \node[font=\scriptsize\bfseries, text=muted, fill=white, inner sep=1.2pt, anchor=north east] at (1.42, -0.18) {rẽ nhánh};
+  \node[font=\scriptsize\bfseries, text=muted, fill=white, inner sep=1.2pt, anchor=north west] at (8.38, -0.18) {hội tụ};
+\end{tikzpicture}

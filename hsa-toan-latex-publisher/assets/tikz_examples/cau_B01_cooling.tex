@@ -1,0 +1,62 @@
+\begin{tikzpicture}
+  \begin{axis}[
+    width=12.4cm, height=7.2cm,
+    axis lines=left,
+    axis line style={-{Stealth[length=6pt,width=4.5pt]}, line width=0.9pt, color=magdark},
+    xmin=0, xmax=8.4,
+    ymin=26.2, ymax=45.6,
+    xtick={0, 1, 2, 3, 4, 5, 6, 7, 8},
+    ytick={28, 30, 35, 40, 43},
+    yticklabels={28, 30, 35, 40, 43},
+    tick style={color=muted, line width=0.6pt},
+    tick label style={font=\footnotesize, color=ink},
+    xlabel={$x$ (phút)},
+    ylabel={$T$ ($^\circ\text{C}$)},
+    xlabel style={font=\small\bfseries, color=magdark, at={(axis description cs:1.02, 0.0)}, anchor=west},
+    ylabel style={font=\small\bfseries, color=magdark, rotate=-90, at={(axis description cs:-0.02, 1.0)}, anchor=south east},
+    grid=major,
+    grid style={linegray!70, line width=0.45pt},
+    clip=false
+  ]
+    % Đường tiệm cận ngang y = 28
+    \draw[dashed, emteal, line width=1.05pt] (axis cs:0, 28) -- (axis cs:8.15, 28);
+    \node[font=\footnotesize\bfseries, text=emteal, fill=white, fill opacity=0.92, text opacity=1, inner sep=1.8pt, anchor=north east]
+      at (axis cs:8.1, 27.8) {Tiệm cận ngang: $T = 28^\circ\text{C}$};
+
+    % Tô nhẹ phần trên tiệm cận gần đường cong
+    \addplot[
+      domain=0:8, samples=120,
+      color=magblue, line width=1.65pt
+    ] {28 + 15*exp(-3*x/5)};
+    \node[font=\footnotesize\bfseries, text=magblue, fill=white, fill opacity=0.92, text opacity=1, rounded corners=2pt, inner sep=2.2pt, anchor=west]
+      at (axis cs:1.65, 39.2) {$T(x) = 28 + 15e^{-\frac{3x}{5}}$};
+
+    % Điểm (0; 43)
+    \fill[magindigo] (axis cs:0, 43) circle (2.8pt);
+    \draw[white, line width=0.7pt] (axis cs:0, 43) circle (2.8pt);
+    \node[font=\footnotesize\bfseries, text=magindigo, fill=white, fill opacity=0.92, text opacity=1, inner sep=1.6pt, anchor=west]
+      at (axis cs:0.25, 43.35) {$(0;\,43)$ — ban đầu};
+
+    % Điểm (3,36; 30) kèm gióng nét đứt
+    \draw[dashed, coral, line width=0.9pt] (axis cs:3.36, 26.2) -- (axis cs:3.36, 30) -- (axis cs:0, 30);
+    \fill[coral] (axis cs:3.36, 30) circle (2.9pt);
+    \draw[white, line width=0.7pt] (axis cs:3.36, 30) circle (2.9pt);
+    \draw[coral, line width=0.65pt] (axis cs:3.36, 30) -- (axis cs:3.65, 32.5);
+    \node[font=\footnotesize\bfseries, text=coral, fill=coralbg, draw=coral!60, rounded corners=2pt, inner xsep=3.2pt, inner ysep=1.8pt, anchor=south west]
+      at (axis cs:3.1, 32.5) {$(3{,}36;\,30)$};
+    \node[font=\scriptsize\bfseries, text=coral, fill=white, inner sep=1pt, anchor=north]
+      at (axis cs:3.36, 26.05) {$3{,}36$};
+
+    % Điểm (4,43; 29,05) kèm gióng nét đứt
+    \draw[dashed, amber, line width=0.9pt] (axis cs:4.43, 26.2) -- (axis cs:4.43, 29.05) -- (axis cs:0, 29.05);
+    \fill[amber] (axis cs:4.43, 29.05) circle (2.9pt);
+    \draw[white, line width=0.7pt] (axis cs:4.43, 29.05) circle (2.9pt);
+    \draw[amber, line width=0.65pt] (axis cs:4.43, 29.05) -- (axis cs:5.25, 30.8);
+    \node[font=\footnotesize\bfseries, text=amber, fill=amberbg, draw=amber!70, rounded corners=2pt, inner xsep=3.2pt, inner ysep=1.8pt, anchor=south west]
+      at (axis cs:5.0, 30.8) {$(4{,}43;\,29{,}05)$};
+    \node[font=\scriptsize\bfseries, text=amber, fill=white, inner sep=1pt, anchor=north]
+      at (axis cs:4.43, 26.05) {$4{,}43$};
+    \node[font=\scriptsize\bfseries, text=amber, fill=white, inner sep=1pt, anchor=east]
+      at (axis cs:-0.08, 29.05) {$29{,}05$};
+  \end{axis}
+\end{tikzpicture}
